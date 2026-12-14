@@ -1,0 +1,46 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Rejestracja";
+}
+<div class="account">
+    <div class="account-photo"></div>
+    <div class="account-body">
+        <h1>Załóż konto</h1>
+        <p>Z kontem gracza możesz rezerwować korty i zmieniać terminy gry.</p>
+        <form asp-action="Register" method="post" class="stack" id="register">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field">
+                <label asp-for="FullName"></label>
+                <input asp-for="FullName" autocomplete="name" required minlength="2" maxlength="80" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" autocomplete="email" placeholder="twoj@email.pl" required maxlength="256" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password"></label>
+                <div class="secret">
+                    <input asp-for="Password" required minlength="8" maxlength="100" autocomplete="new-password" aria-describedby="hint" />
+                    <partial name="_ShowPassword" />
+                </div>
+                <small id="hint">Minimum 8 znaków, mała i wielka litera oraz cyfra.</small>
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="field">
+                <label asp-for="ConfirmPassword"></label>
+                <div class="secret">
+                    <input asp-for="ConfirmPassword" required autocomplete="new-password" />
+                    <partial name="_ShowPassword" />
+                </div>
+                <span asp-validation-for="ConfirmPassword"></span>
+            </div>
+            <button type="submit" class="btn">Załóż konto <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+        </form>
+        <div class="switch">Masz już konto?
+            <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Zaloguj się</a>
+        </div>
+    </div>
+</div>

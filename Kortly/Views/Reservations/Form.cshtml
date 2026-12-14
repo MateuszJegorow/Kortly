@@ -1,0 +1,74 @@
+@model ReservationForm
+@{
+    var editing = Model.Id.HasValue;
+    ViewData["Title"] = editing ? "Edytuj rezerwację" : "Rezerwacja kortu";
+    var court = Model.Slot.Service;
+    var back = editing ? Url.Action("Index") : Url.Action("Index", "Home", new { date = Model.Slot.Start.ToString("yyyy-MM-dd") });
+}
+<div class="booking">
+    <a class="back" href="@back"><svg class="icon"><use href="#i-arrow-left"/></svg>@(editing ? "Moje rezerwacje" : "Wróć do terminarza")</a>
+    <h1>@ViewData["Title"]</h1>
+    <div class="booking-grid">
+        <form class="panel stack" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" id="booking">
+            <div asp-validation-summary="ModelOnly"></div>
+            <h2>Termin gry</h2>
+            <div class="field-pair">
+                <div class="field" id="play-date" hidden>
+                    <label for="dates">Dzień</label>
+                    <select id="dates">
+                        @foreach (var day in Model.Options.Select(t => t.Start.Date).Distinct())
+                        {
+                            <option value="@day.ToString("yyyy-MM-dd")" selected="@(day == Model.Slot.Start.Date)">@day.ToString("dddd, d MMMM yyyy")</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="TimeSlotId">Godzina</label>
+                    <select asp-for="TimeSlotId" required>
+                        @foreach (var slot in Model.Options)
+                        {
+                            <option value="@slot.Id" data-day="@slot.Start.ToString("yyyy-MM-dd")"
+                                data-hour="@slot.Start.ToString("HH:mm") - @slot.Start.AddHours(1).ToString("HH:mm")">@slot.Start.ToString("dd.MM.yyyy, HH:mm")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="TimeSlotId"></span>
+                </div>
+            </div>
+            <h2>Dane kontaktowe</h2>
+            <div class="field-pair">
+                <div class="field">
+                    <label asp-for="FullName"></label>
+                    <input asp-for="FullName" required minlength="2" maxlength="80" autocomplete="name" />
+                    <span asp-validation-for="FullName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Phone"></label>
+                    <input asp-for="Phone" required maxlength="30" type="tel" placeholder="np. 500 100 200" autocomplete="tel" />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label asp-for="Notes">Uwagi <span>(opcjonalnie)</span></label>
+                <textarea asp-for="Notes" rows="3" maxlength="300" placeholder="Co powinniśmy wiedzieć przed Twoją wizytą?"></textarea>
+                <span asp-validation-for="Notes"></span>
+            </div>
+            <div class="actions">
+                <a class="btn secondary" href="@back">Wróć</a>
+                <button class="btn" type="submit">@(editing ? "Zapisz zmiany" : "Zarezerwuj kort") <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            </div>
+        </form>
+        <aside class="court summary">
+            <img src="~/images/@(court.Image).webp" alt="@court.Name"/>
+            <div class="court-body">
+                <h2>@court.Name</h2>
+                <p>@court.Description</p>
+                <div class="summary-date"><svg class="icon"><use href="#i-calendar"/></svg><span id="summary-date">@Model.Slot.Start.ToString("dddd, d MMMM yyyy")</span></div>
+                <div class="summary-date"><svg class="icon"><use href="#i-clock"/></svg><span id="summary-hour">@Model.Slot.Start.ToString("HH:mm") - @Model.Slot.Start.AddHours(1).ToString("HH:mm")</span></div>
+                <div class="price-line"><span>Koszt gry</span><strong>@court.Price.ToString("0") zł</strong></div>
+                <p class="tip"><svg class="icon"><use href="#i-info"/></svg>
+                    @(editing ? "Po zmianie rezerwacja wróci do klubu do ponownego zatwierdzenia." : "Klub potwierdzi rezerwację. Jej status sprawdzisz w zakładce Moje rezerwacje.")
+                </p>
+            </div>
+        </aside>
+    </div>
+</div>

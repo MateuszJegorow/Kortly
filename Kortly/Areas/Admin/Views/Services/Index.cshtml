@@ -1,0 +1,62 @@
+@model List<CourtRow>
+@{
+    ViewData["Title"] = "Korty";
+}
+<header class="adm-heading">
+    <h1>Korty</h1>
+    <a class="btn" asp-action="Create"><svg class="icon"><use href="#i-plus" /></svg> Dodaj kort</a>
+</header>
+@if (Model.Count == 0)
+{
+    <p class="adm-panel adm-empty">Dodaj pierwszy kort, aby zacząć układać grafik.</p>
+}
+<div class="adm-courts">
+    @foreach (var row in Model)
+    {
+        var court = row.Court;
+        var question = row.HasHistory
+            ? $"Przenieść {court.Name} do archiwum? Gracze nie zobaczą już tego kortu w terminarzu. Historia rezerwacji pozostanie dostępna."
+            : $"Usunąć {court.Name} wraz ze wszystkimi terminami? Tej czynności nie można cofnąć.";
+        <article class="adm-panel adm-court">
+            <img src="/images/@(court.Image).webp" alt="" />
+            <div class="adm-court-info">
+                <div>
+                    <h2>@court.Name</h2>
+                    <strong>@court.Price.ToString("0") zł/h</strong>
+                </div>
+                <p>@court.Description</p>
+                @if (court.IsActive)
+                {
+                    <a asp-controller="TimeSlots" asp-action="Index" asp-route-serviceId="@court.Id">
+                        <svg class="icon"><use href="#i-calendar" /></svg>
+                        Grafik (terminy: @row.Slots)
+                    </a>
+                }
+                else
+                {
+                    <span class="adm-badge">W archiwum</span>
+                }
+            </div>
+            <div class="adm-actions">
+                <a class="adm-action" asp-action="Edit" asp-route-id="@court.Id">
+                    <svg class="icon"><use href="#i-pencil" /></svg> Edytuj
+                </a>
+                @if (court.IsActive)
+                {
+                    <form asp-action="Delete" asp-route-id="@court.Id" method="post" data-confirm="@question">
+                        <button class="adm-action adm-deny" type="submit">
+                            <svg class="icon"><use href="@(row.HasHistory ? "#i-archive" : "#i-trash-2")" /></svg>
+                            @(row.HasHistory ? "Archiwizuj" : "Usuń")
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Restore" asp-route-id="@court.Id" method="post">
+                        <button class="adm-action adm-approve" type="submit"><svg class="icon"><use href="#i-rotate-ccw" /></svg> Przywróć</button>
+                    </form>
+                }
+            </div>
+        </article>
+    }
+</div>

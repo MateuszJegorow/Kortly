@@ -1,0 +1,55 @@
+@model TimeSlotForm
+@{
+    var create = Model.Id == 0;
+    ViewData["Title"] = create ? "Dodaj termin" : "Edytuj termin";
+}
+<div class="adm-editor">
+    <a class="adm-back" asp-action="Index" asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))"><svg class="icon"><use href="#i-arrow-left" /></svg> Terminy</a>
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.Courts.Count == 0)
+    {
+        <p class="adm-panel adm-empty">Najpierw dodaj kort do oferty klubu. <a class="btn" asp-controller="Services" asp-action="Create">Dodaj kort</a></p>
+    }
+    else
+    {
+        <form class="adm-panel" method="post" asp-action="@(create ? "Create" : "Edit")" asp-route-id="@(create ? null : Model.Id)">
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field">
+                <label asp-for="ServiceId"></label>
+                <select asp-for="ServiceId" required>
+                    <option value="">Wybierz kort</option>
+                    @foreach (var court in Model.Courts)
+                    {
+                        <option value="@court.Id">@court.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="ServiceId"></span>
+            </div>
+            <div class="adm-columns">
+                <div class="field">
+                    <label asp-for="Date"></label>
+                    <input type="date" asp-for="Date" asp-format="{0:yyyy-MM-dd}" min="@ClubClock.Now.ToString("yyyy-MM-dd")" max="@ClubClock.Now.AddYears(5).ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="Date"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Time"></label>
+                    <input type="time" asp-for="Time" asp-format="{0:HH:mm}" required />
+                    <span asp-validation-for="Time"></span>
+                </div>
+            </div>
+            @if (create)
+            {
+                <div class="field">
+                    <label asp-for="Count"></label>
+                    <input type="number" asp-for="Count" min="1" max="24" required aria-describedby="duration-tip" />
+                    <small id="duration-tip">Każda godzina to osobny termin. Możesz dodać kilka naraz, najpóźniej do północy.</small>
+                    <span asp-validation-for="Count"></span>
+                </div>
+            }
+            <div class="adm-actions">
+                <a class="btn secondary" asp-action="Index" asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))">Anuluj</a>
+                <button type="submit" class="btn">@(create ? "Dodaj termin" : "Zapisz zmiany")</button>
+            </div>
+        </form>
+    }
+</div>

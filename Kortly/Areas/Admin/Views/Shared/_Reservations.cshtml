@@ -1,0 +1,60 @@
+@model IReadOnlyList<Reservation>
+@{
+    var now = ClubClock.Now;
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+@foreach (var reservation in Model)
+{
+    var slot = reservation.TimeSlot;
+    var state = reservation.Status switch
+    {
+        ReservationStatus.Pending => slot.Start > now ? "Oczekuje" : "Wygasła",
+        ReservationStatus.Approved => slot.Start > now ? "Zatwierdzona" : "Zatwierdzona (miniona)",
+        ReservationStatus.Rejected => "Odrzucona",
+        _ => "Anulowana"
+    };
+    <article class="adm-booking">
+        <div class="adm-booking-user">
+            <span class="adm-avatar" aria-hidden="true">@reservation.FullName.FirstOrDefault()</span>
+            <div>
+                <strong>@reservation.FullName</strong>
+                <a href="tel:@reservation.Phone">@reservation.Phone</a>
+            </div>
+        </div>
+        <div>
+            <strong>@slot.Start.ToString("d MMM, HH:mm")</strong>
+            <span>@slot.Service.Name</span>
+        </div>
+        @if (slot.Start > now && reservation.Status == ReservationStatus.Pending)
+        {
+            <div class="adm-actions">
+                <form asp-controller="Reservations" asp-action="Approve" asp-route-id="@reservation.Id" method="post">
+                    <input type="hidden" name="timeSlotId" value="@slot.Id" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button class="adm-action adm-approve" type="submit">
+                        <svg class="icon"><use href="#i-check" /></svg> Zatwierdź
+                    </button>
+                </form>
+                <form asp-controller="Reservations" asp-action="Reject" asp-route-id="@reservation.Id" method="post"
+                      data-confirm="Odrzucić rezerwację na @slot.Start.ToString("d MMMM, HH:mm")?">
+                    <input type="hidden" name="timeSlotId" value="@slot.Id" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button class="adm-action adm-deny" type="submit">
+                        <svg class="icon"><use href="#i-x" /></svg> Odrzuć
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <span class="adm-badge adm-@reservation.Status">@state</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(reservation.Notes))
+        {
+            <details>
+                <summary>Uwagi gracza</summary>
+                <p>@reservation.Notes</p>
+            </details>
+        }
+    </article>
+}

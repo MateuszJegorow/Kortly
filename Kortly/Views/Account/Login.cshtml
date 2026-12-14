@@ -1,0 +1,35 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Logowanie";
+}
+<div class="account">
+    <div class="account-photo"></div>
+    <div class="account-body">
+        <h1>Zaloguj się</h1>
+        <p>@(Model.ReturnUrl?.Contains("/Reservations/Create") == true
+            ? "Po zalogowaniu wrócisz do wybranego terminu."
+            : "Sprawdź swoje rezerwacje lub zaplanuj kolejną grę.")</p>
+        <form asp-action="Login" method="post" class="stack">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly"></div>
+            <div class="field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" placeholder="twoj@email.pl" autocomplete="username" required />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password"></label>
+                <div class="secret">
+                    <input asp-for="Password" required autocomplete="current-password" />
+                    <partial name="_ShowPassword" />
+                </div>
+                <span asp-validation-for="Password"></span>
+            </div>
+            <label class="remember"><input asp-for="RememberMe" /> Zapamiętaj mnie</label>
+            <button type="submit" class="btn">Zaloguj się <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+        </form>
+        <div class="switch">Nie masz jeszcze konta?
+            <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Załóż konto</a>
+        </div>
+    </div>
+</div>

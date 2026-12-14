@@ -1,0 +1,448 @@
+@font-face {
+    font-family: Manrope;
+    src: url(../fonts/manrope-latin-wght-normal.woff2) format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+@font-face {
+    font-family: Manrope;
+    src: url(../fonts/manrope-latin-ext-wght-normal.woff2) format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+    unicode-range: U+0100-024F,U+1E00-1EFF;
+}
+
+:root {
+    --ink: #15241d;
+    --green: #113e34;
+    --lime: #c5f65b;
+    --muted: #647169;
+    --line: #dde4de;
+    --red: #ac3032;
+}
+* { box-sizing: border-box }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f7f8f6;
+    color: var(--ink);
+    font: 500 15px/1.5 Manrope, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important }
+h1, h2, h3, p, form { margin: 0 }
+h1, h2, h3 { font-weight: 800; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere }
+h1 { font-size: clamp(30px, 3.2vw, 40px); letter-spacing: -.05em }
+h2 { font-size: 24px; letter-spacing: -.04em }
+h3 { font-size: 21px; letter-spacing: -.035em }
+p { color: var(--muted); line-height: 1.6 }
+a { color: inherit; text-decoration: none }
+button, input, textarea, select { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0 }
+button:disabled { cursor: default }
+a, button { transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s }
+:focus-visible { outline: 3px solid #65ac70; outline-offset: 3px }
+.icon {
+    display: inline-block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vertical-align: middle;
+}
+.container { width: min(1200px, 90%); margin-inline: auto }
+main.container { flex: 1; padding-block: 28px 62px }
+.btn, .actions, .session, .identity, .brand, .header-row, #main-menu, #main-menu a, .location, .surface,
+.game-time, .game-time span, .summary-date, .back, .times-title, .remember, .notice, .month-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    border-radius: 30px;
+    background: var(--green);
+    border: 1px solid transparent;
+    color: white;
+    padding: 11px 22px;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 750;
+}
+.btn .icon { width: 18px; height: 18px; stroke-width: 2 }
+.btn:hover { background: #215849 }
+.btn.secondary { border-color: #d7dfd9; color: var(--green); background: white }
+.btn.secondary:hover { border-color: var(--green); background: #f4f8f4 }
+.btn.danger { background: var(--red) }
+.btn.danger:hover { background: #8a1f23 }
+.actions { gap: 12px; justify-content: flex-end; flex-wrap: wrap }
+.masthead { background: #fff; border-bottom: 1px solid #e6eae5; position: relative; z-index: 3 }
+.header-row { height: 78px; justify-content: space-between }
+.brand { color: #0e392a; font-weight: 800; font-size: 30px; letter-spacing: -.065em; gap: 7px }
+.brand img { transform: rotate(-12deg) }
+#main-menu { gap: 34px; height: 100%; margin-left: 5% }
+#main-menu a, .login-link { color: #536057; font-weight: 700; font-size: 14px; height: 100%; position: relative }
+#main-menu a[aria-current], #main-menu a:hover, .login-link { color: var(--green) }
+#main-menu a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--green);
+    border-radius: 4px 4px 0 0;
+}
+#main-menu .icon { width: 16px }
+.session { gap: 24px }
+.login-link:hover, .back:hover { text-decoration: underline }
+.join { padding: 10px 20px; gap: 9px }
+.log-out, .toggle-nav, .dismiss, .reveal { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% }
+.log-out { background: #f1f5f0; color: var(--green) }
+.log-out:hover, .dismiss:hover, .reveal:hover { background: #e2ece4 }
+.identity { font-size: 13px; font-weight: 700; gap: 10px }
+.identity span { white-space: nowrap; overflow: hidden; max-width: 165px; text-overflow: ellipsis }
+.toggle-nav { display: none }
+.foot-line, .schedule-head, .court-title, .price-line, .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.foot-line { padding-block: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
+.notice {
+    background: #e3f4df;
+    color: #195831;
+    border-radius: 14px;
+    padding: 10px 16px 10px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 650;
+    gap: 12px;
+}
+.notice-error { color: #952723; background: #ffe8e6 }
+.dismiss { margin-left: auto; flex: none }
+dialog { width: min(420px, 92%); border: none; border-radius: 22px; color: var(--ink); padding: 28px }
+dialog::backdrop { background: #071d17a1 }
+dialog p { margin: 14px 0 26px }
+
+/* Terminarz */
+.hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(208px, 19.7vw, 265px);
+    padding: 32px 4.5%;
+    background: linear-gradient(90deg, #031e14a6, #09291e44 45%, transparent 65%),
+                #153f25 url(../images/hero.webp) center 51% / cover;
+    border-radius: 24px;
+    color: #fff;
+}
+.location { font-weight: 650; font-size: 14px; color: #f8fff8; margin-bottom: 13px }
+.location .icon { color: var(--lime); stroke-width: 2 }
+.hero h1 { font-size: clamp(44px, 4.9vw, 68px); font-weight: 800; letter-spacing: -.058em; line-height: 1.1 }
+.hero h1 span { color: var(--lime) }
+.hero p { margin-top: 12px; color: #f2f7f2; font-size: clamp(16px, 1.32vw, 19px); letter-spacing: -.01em }
+.schedule { margin-top: 32px }
+.schedule-head { margin-bottom: 17px }
+.schedule-head h2 { font-size: 26px }
+.month-picker {
+    padding: 10px 15px;
+    border-radius: 28px;
+    position: relative;
+    border: 1px solid #d8ded8;
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+    gap: 10px;
+    color: var(--green);
+}
+.month-picker .icon { width: 17px; height: 17px }
+.month-picker:hover, .month-picker:focus-within { border-color: var(--green) }
+.month-picker input[type=date] {
+    position: absolute;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    inset: 0;
+    padding: 0;
+    min-height: 0;
+}
+.month-picker input::-webkit-calendar-picker-indicator { width: 100%; height: 100%; cursor: pointer }
+.date-row, #day-list { display: flex; align-items: center; gap: 12px }
+#day-list { flex: 1 }
+.round-nav {
+    flex: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border: 1px solid #d9e1d9;
+    color: var(--green);
+}
+.round-nav:disabled { color: #a4aea7; background: transparent }
+.day {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    background: white;
+    padding: 12px 4px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.day strong { color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: -.03em }
+.day:hover, .round-nav:enabled:hover { border-color: var(--green) }
+.day[aria-current] { background: var(--green); border-color: var(--green); color: #e5f6e8 }
+.day[aria-current] strong { color: var(--lime) }
+#courts { margin-top: 28px; transition: opacity .16s }
+#courts[aria-busy] { opacity: .48; pointer-events: none }
+.court-grid { display: grid; gap: 22px; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.court, .panel, .booking-item, .account, .empty {
+    background: white;
+    border: 1px solid #dfe5df;
+    box-shadow: 0 3px 8px #11281304;
+    border-radius: 19px;
+    overflow: hidden;
+}
+.court-photo { position: relative; aspect-ratio: 2.22 }
+.court-photo img, .summary > img, .booking-item img { width: 100%; height: 100%; object-fit: cover; display: block }
+.court-photo img { position: absolute; inset: 0; object-position: center 60% }
+.surface {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    border-radius: 25px;
+    padding: 6px 12px;
+    background: #fffffff5;
+    color: var(--ink);
+    font-weight: 750;
+    font-size: 12px;
+    gap: 6px;
+}
+.surface .icon { width: 16px; height: 16px; stroke-width: 2 }
+.court-body { padding: 21px 22px 24px }
+.court-title { gap: 7px; flex-wrap: wrap }
+.court-title h3 { font-size: 22px }
+.rate { color: var(--muted); font-size: 13px; font-weight: 550; white-space: nowrap }
+.rate strong { color: var(--green); font-size: 18px; letter-spacing: -.035em; font-weight: 800 }
+.court-body p { font-size: 14px; margin: 9px 0 18px; overflow-wrap: anywhere }
+.times-title { border-top: 1px solid #e5e9e5; padding-top: 17px; margin-bottom: 13px; font-size: 14px; font-weight: 750 }
+.times-title .icon { width: 17px; height: 17px }
+.hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+.hours a {
+    padding: 9px 2px;
+    color: var(--green);
+    text-align: center;
+    border: 1px solid #cfe0d4;
+    background: #f5faf5;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.hours a:hover { background: var(--lime); border-color: var(--lime) }
+.empty { padding: 58px 25px; text-align: center }
+.empty p { margin: 8px auto 20px }
+.empty > .icon { height: 38px; width: 38px; color: var(--green); margin-bottom: 15px }
+
+/* Formularze */
+.stack, .field { display: grid; gap: 18px; min-width: 0 }
+.field { gap: 7px; align-content: start }
+label { font-size: 14px; font-weight: 700 }
+.field label span, small { color: var(--muted); font-weight: 500 }
+input:not([type=hidden],[type=checkbox],[type=radio]), select, textarea {
+    min-width: 0;
+    width: 100%;
+    background: white;
+    padding: 11px 13px;
+    border: 1px solid #cfd8d1;
+    border-radius: 10px;
+    min-height: 46px;
+    font-size: 15px;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #b1db97; outline-offset: 1px }
+input::placeholder, textarea::placeholder { color: #859087 }
+textarea { resize: vertical }
+input[type=checkbox], input[type=radio] { accent-color: var(--green); margin: 0; width: 17px; height: 17px }
+.secret { position: relative }
+.secret input[type] { padding-right: 47px }
+.reveal { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--muted) }
+.validation-summary-errors, .field-validation-error { color: var(--red); font-size: 13px; font-weight: 650 }
+.validation-summary-errors ul { margin: 0; padding: 0; list-style: none }
+.validation-summary-valid, [data-valmsg-for]:empty { display: none }
+.input-validation-error, input:user-invalid { border-color: var(--red) !important }
+.account {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    margin: 24px auto 0;
+    max-width: 915px;
+}
+.account-photo { background: #0c3622 url(../images/hero.webp) 77% center / cover }
+.account-body { padding: clamp(26px, 3.2vw, 48px) }
+.account-body p { margin: 12px 0 25px }
+.account-body .btn { margin-top: 5px }
+.remember { font-size: 14px; font-weight: 550; cursor: pointer }
+.switch { text-align: center; margin-top: 22px; font-size: 14px }
+.switch a { color: var(--green); font-weight: 800; border-bottom: 1px solid currentColor; margin-left: 4px }
+.booking, .my-bookings { max-width: 1030px; margin: 4px auto 0 }
+.back { width: fit-content; font-weight: 650; color: var(--muted); margin-bottom: 18px; font-size: 14px }
+.back .icon { width: 17px }
+.booking-grid { display: grid; gap: 25px; grid-template-columns: 1.55fr 1fr; align-items: start; margin-top: 28px }
+.panel { padding: 30px }
+.panel h2 { font-size: 21px }
+.panel h2:not(:first-of-type) { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 8px }
+.panel .actions { margin-top: 8px }
+.field-pair { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px }
+.summary > img { height: 172px }
+.summary-date { font-size: 14px; gap: 12px; margin: 10px 0; font-weight: 650 }
+.summary-date .icon { width: 18px; color: var(--green) }
+.price-line { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line); font-weight: 700 }
+.price-line strong { font-size: 22px }
+.summary p.tip { margin: 16px 0 0; display: flex; padding: 14px; font-size: 13px; line-height: 1.5; color: var(--green); background: #f0f7ec; gap: 10px; border-radius: 12px }
+.tip .icon { width: 17px }
+.list-head { margin: 14px 0 30px }
+.my-bookings > h2 { font-size: 21px; margin: 30px 0 16px }
+.my-bookings > h2 span { color: var(--muted); font-size: 15px; margin-left: 5px }
+.booking-item { display: flex; align-items: center; padding: 18px; gap: 23px; margin-bottom: 14px }
+.booking-item img { width: 180px; height: 116px; border-radius: 12px }
+.booking-item .actions { margin: 0 12px 0 auto; gap: 20px }
+.game-name, .game-time { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.game-name h3 { font-size: 20px }
+.game-status { display: inline-flex; align-items: center; color: #555e5a; background: #f0f2f1; font-weight: 750; padding: 5px 11px; font-size: 12px; border-radius: 26px; gap: 7px }
+.game-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.game-status.Pending { color: #855408; background: #fff3d3 }
+.game-status.Approved { color: #217341; background: #def6df }
+.game-status.Rejected { color: var(--red); background: #feebea }
+.game-time { color: #505d54; font-size: 14px; margin-block: 10px }
+.game-time .icon, .game-info .icon { width: 16px; height: 16px }
+.game-info { min-width: 0; overflow-wrap: anywhere }
+.game-info details { font-size: 13px; color: var(--muted); line-height: 1.7 }
+.game-info summary { width: fit-content; cursor: pointer; list-style: none; font-weight: 700; color: var(--green) }
+.game-info details[open] .icon { transform: rotate(180deg) }
+.cancel { color: var(--red); font-size: 14px; font-weight: 700; padding-block: 8px }
+.cancel:hover { text-decoration: underline }
+
+@media (min-width: 701px) {
+    .court-grid .court-body > p:first-of-type { min-height: 3.2em }
+}
+@media (max-width: 1150px) {
+    .container { width: 93% }
+    .court-grid { gap: 16px }
+    .court-body { padding: 18px 16px }
+    .court-title h3 { font-size: 19px }
+    .rate strong { font-size: 16px }
+    #main-menu { margin-left: 1%; gap: 22px }
+    .session { gap: 16px }
+    .hours { gap: 6px }
+    .booking-item img { width: 148px }
+}
+@media (max-width: 950px) {
+    .container { width: 92% }
+    main.container { padding-top: 20px }
+    .header-row { height: 70px }
+    .toggle-nav { display: grid }
+    #main-menu {
+        display: none;
+        position: absolute;
+        inset: 100% 0 auto;
+        margin: 0;
+        height: auto;
+        background: #fff;
+        box-shadow: 0 12px 16px #113e3414;
+        padding: 10px 4% 18px;
+        gap: 0;
+    }
+    #main-menu.open { display: grid }
+    #main-menu a { padding-block: 12px }
+    #main-menu a[aria-current]::after { display: none }
+    .court-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .booking-grid { gap: 18px; grid-template-columns: 1.4fr 1fr }
+    .panel { padding: 22px }
+    .field-pair { grid-template-columns: 1fr }
+    .booking-item { gap: 17px }
+    .booking-item img { width: 122px }
+    .booking-item .actions { gap: 12px; flex-wrap: nowrap; margin-right: 0 }
+    .game-name, .game-time { gap: 7px 12px }
+    .account { grid-template-columns: .7fr 1fr }
+}
+@media (max-width: 700px) {
+    .container { width: calc(100% - 32px) }
+    main.container { padding-block: 15px 40px }
+    .brand { font-size: 24px; gap: 4px }
+    .brand img { width: 34px }
+    .session { gap: 9px }
+    .join, .login-link { font-size: 12px }
+    .join { min-height: 38px; padding: 8px 13px }
+    .join .icon { display: none }
+    .toggle-nav { width: 28px }
+    .identity { font-size: 12px; gap: 6px }
+    .identity span { max-width: 130px }
+    .hero {
+        padding: 24px;
+        min-height: 188px;
+        background-position: 53% center;
+        border-radius: 18px;
+    }
+    .hero h1 { font-size: clamp(34px, 8.2vw, 44px); max-width: 54% }
+    .hero p { font-size: 13px; margin-top: 10px }
+    .location { font-size: 12px; margin-bottom: 12px; gap: 5px }
+    .location .icon { width: 15px; height: 15px }
+    .schedule { margin-top: 24px }
+    .schedule-head { margin-bottom: 14px }
+    .schedule-head h2 { font-size: 21px }
+    .month-picker { font-size: 12px; gap: 6px; padding: 9px 10px }
+    .month-picker .icon { width: 15px; height: 15px }
+    .date-row, #day-list { gap: 7px }
+    .round-nav { width: 32px; height: 32px }
+    .day { font-size: 12px; padding: 9px 3px; border-radius: 12px }
+    .day strong { font-size: 15px }
+    #courts { margin-top: 20px }
+    .court-grid, .booking-grid, .account { grid-template-columns: minmax(0,1fr) }
+    .court-body { padding: 18px }
+    .court-title h3 { font-size: 21px }
+    .rate strong { font-size: 17px }
+    .account { margin-top: 8px }
+    .account-body { padding: 24px 20px }
+    .account-photo { height: 110px; background-position: 65% 48% }
+    .booking-grid { margin-top: 20px }
+    .booking .summary { grid-row: 1 }
+    .booking .summary > img { height: 116px }
+    .booking .summary p:not(.tip) { display: none }
+    .booking .price-line { margin-top: 10px; padding-top: 9px }
+    .panel { padding: 19px }
+    .panel .actions { gap: 8px }
+    .panel .btn { padding-inline: 16px }
+    .list-head { align-items: flex-start; flex-direction: column; gap: 16px }
+    .booking-item { display: grid; padding: 16px; gap: 13px }
+    .booking-item img { width: 100%; height: 115px }
+    .booking-item .actions { margin: 0; gap: 20px; justify-content: flex-start }
+    .foot-line { font-size: 12px }
+}
+@media (max-width: 395px) {
+    .container { width: calc(100% - 24px) }
+    .brand { font-size: 22px }
+    .brand img { width: 30px }
+    .session { gap: 7px }
+    .join { padding-inline: 10px }
+    .identity span { max-width: 100px }
+    .hero { padding: 21px 16px; background-position: 51% center }
+    .hero h1 { font-size: 32px }
+    .schedule-head h2 { font-size: 19px }
+    .month-picker .icon:last-of-type { display: none }
+    .btn { padding-inline: 14px }
+    .panel .btn { padding-inline: 12px }
+    .panel .btn .icon { display: none }
+}

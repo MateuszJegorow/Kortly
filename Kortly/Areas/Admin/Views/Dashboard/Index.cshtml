@@ -1,0 +1,72 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Przegląd klubu";
+    var today = ClubClock.Now.Date;
+    var stats = new[]
+    {
+        ("Active", "Aktywne rezerwacje", Model.Pending + Model.Approved, "calendar-days"),
+        ("Pending", "Do zatwierdzenia", Model.Pending, "clock"),
+        ("Approved", "Zatwierdzone", Model.Approved, "circle-check"),
+        ("", "Wolne godziny dziś", Model.FreeToday, "timer")
+    };
+}
+<header class="adm-heading">
+    <div>
+        <h1>Przegląd klubu</h1>
+        <p class="adm-today">@today.ToString("dddd, d MMMM yyyy")</p>
+    </div>
+    <a class="btn" asp-controller="TimeSlots" asp-action="Create"><svg class="icon"><use href="#i-plus" /></svg> Dodaj termin</a>
+</header>
+
+<div class="adm-stats">
+    @foreach (var (key, label, count, icon) in stats)
+    {
+        <a class="adm-stat adm-panel" asp-controller="@(key == "" ? "TimeSlots" : "Reservations")"
+           asp-action="Index" asp-route-status="@key">
+            <span>@label</span>
+            <svg class="icon"><use href="#i-@icon" /></svg>
+            <strong>@count</strong>
+        </a>
+    }
+</div>
+<div class="adm-dashboard">
+    <section class="adm-panel">
+        <div class="adm-panel-title">
+            <h2>Czekają na decyzję</h2>
+            <a asp-controller="Reservations" asp-action="Index" asp-route-status="Pending">
+                Wszystkie <svg class="icon"><use href="#i-arrow-right" /></svg>
+            </a>
+        </div>
+        @if (Model.Waiting.Count == 0)
+        {
+            <p class="adm-empty"><svg class="icon"><use href="#i-circle-check" /></svg>Nie ma rezerwacji do rozpatrzenia.</p>
+        }
+        else
+        {
+            <partial name="_Reservations" model="Model.Waiting" />
+        }
+    </section>
+    <section class="adm-panel">
+        <div class="adm-panel-title"><h2>Obłożenie kortów</h2><svg class="icon"><use href="#i-chart-column" /></svg></div>
+        <div class="adm-usage">
+            <p>Zajęte godziny do @today.AddDays(6).ToString("d MMMM") włącznie</p>
+            @foreach (var row in Model.Usage)
+            {
+                var rate = row.Total == 0 ? 0 : (int)Math.Round(100.0 * row.Booked / row.Total);
+                <a asp-controller="TimeSlots" asp-action="Index" asp-route-serviceId="@row.Court.Id">
+                    <img src="/images/@(row.Court.Image).webp" alt="" />
+                    <div>
+                        <strong>@row.Court.Name</strong>
+                        <span>@row.Booked z @row.Total godz.</span>
+                    </div>
+                    <b>@(rate)%</b>
+                    <progress value="@rate" max="100" aria-label="Obłożenie: @row.Court.Name"></progress>
+                </a>
+            }
+            @if (Model.Usage.Count == 0)
+            {
+                <a class="btn secondary" asp-controller="Services" asp-action="Create">Dodaj pierwszy kort</a>
+            }
+        </div>
+    </section>
+</div>

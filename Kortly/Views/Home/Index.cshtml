@@ -1,0 +1,55 @@
+@model ScheduleViewModel
+@{
+    ViewData["Title"] = "Zarezerwuj kort";
+    var today = ClubClock.Now.Date;
+    var start = today.AddDays(7 * ((Model.Date - today).Days / 7));
+    var lastDay = today.AddYears(5);
+    var month = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Model.Date.ToString("MMMM yyyy"));
+}
+<section class="hero">
+    <div class="location"><svg class="icon"><use href="#i-map-pin"/></svg> Kortly Tennis Club, Chorzów</div>
+    <h1>Zarezerwuj kort<span>.</span></h1>
+    <p>Wybierz dzień, kort i godzinę gry.</p>
+</section>
+<section class="schedule" data-endpoint="@Url.Action("Availability")" aria-labelledby="schedule-heading">
+    <div class="schedule-head">
+        <h2 id="schedule-heading">Wybierz datę</h2>
+        <form method="get" class="calendar-form">
+            <label class="month-picker">
+                <svg class="icon"><use href="#i-calendar-days"/></svg>
+                <span>@month</span>
+                <svg class="icon"><use href="#i-chevron-down"/></svg>
+                <input type="date" name="date" id="day-picker" aria-label="Wybierz datę z kalendarza"
+                       min="@today.ToString("yyyy-MM-dd")" max="@lastDay.ToString("yyyy-MM-dd")"
+                       value="@Model.Date.ToString("yyyy-MM-dd")" required />
+            </label>
+            <noscript><button class="btn secondary">Pokaż</button></noscript>
+        </form>
+    </div>
+    <div class="date-row">
+        <button type="button" class="round-nav" id="earlier" aria-label="Poprzednie dni" disabled="@(start == today)">
+            <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </button>
+        <div id="day-list">
+            @for (int i = 0; i < 7; i++)
+            {
+                var day = start.AddDays(i);
+                if (day > lastDay) break;
+                var weekday = day == today ? "Dzisiaj" : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(day.ToString("dddd"));
+                <a class="day" asp-action="Index" asp-route-date="@day.ToString("yyyy-MM-dd")"
+                   aria-current="@(day == Model.Date ? "date" : null)">
+                    <span>@weekday</span><strong>@day.ToString("dd MMM")</strong>
+                </a>
+            }
+        </div>
+        <button type="button" class="round-nav" id="later" aria-label="Kolejne dni">
+            <svg class="icon"><use href="#i-chevron-right"/></svg>
+        </button>
+    </div>
+    <div id="courts" aria-live="polite">
+        <partial name="_Courts" model="Model" />
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/schedule.js" asp-append-version="true"></script>
+}

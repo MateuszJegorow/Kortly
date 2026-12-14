@@ -1,0 +1,50 @@
+@model ScheduleViewModel
+@if (Model.Services.Count == 0)
+{
+    <div class="empty"><h2>Brak kortów w ofercie</h2><p>Sprawdź terminarz później.</p></div>
+}
+<div class="court-grid">
+    @foreach (var court in Model.Services)
+    {
+        var indoor = court.Image == "hard";
+        <article class="court">
+            <div class="court-photo">
+                <img src="~/images/@(court.Image).webp" alt="@court.Name" />
+                <span class="surface">
+                    <svg class="icon"><use href="@(indoor ? "#i-warehouse" : "#i-sun")"/></svg>
+                    @(indoor ? "Kryty" : "Odkryty")
+                </span>
+            </div>
+            <div class="court-body">
+                <div class="court-title">
+                    <h3>@court.Name</h3>
+                    <div class="rate"><strong>@court.Price.ToString("0") zł</strong> / godz.</div>
+                </div>
+                <p>@court.Description</p>
+                <div class="times-title"><svg class="icon"><use href="#i-clock"/></svg> Wolne godziny</div>
+                @if (court.TimeSlots.Count == 0)
+                {
+                    <p class="no-hours">Brak wolnych godzin. Wybierz inny dzień.</p>
+                }
+                else
+                {
+                    <div class="hours">
+                        @foreach (var slot in court.TimeSlots)
+                        {
+                            if (User.IsInRole("Admin"))
+                            {
+                                <a asp-area="Admin" asp-controller="TimeSlots" asp-action="Index" asp-route-serviceId="@court.Id"
+                                   asp-route-date="@slot.Start.ToString("yyyy-MM-dd")" title="Zarządzaj terminami">@slot.Start.ToString("HH:mm")</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Reservations" asp-action="Create" asp-route-slotId="@slot.Id"
+                                   aria-label="@court.Name, @slot.Start.ToString("dd MMMM, HH:mm")">@slot.Start.ToString("HH:mm")</a>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </article>
+    }
+</div>

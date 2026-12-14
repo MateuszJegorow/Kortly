@@ -1,0 +1,101 @@
+@{
+    var adminArea = (string?)ViewContext.RouteData.Values["area"] == "Admin";
+    var controller = (string?)ViewContext.RouteData.Values["controller"];
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole("Admin");
+    var links = adminArea
+        ? new[] { ("Dashboard", "Przegląd"), ("Reservations", "Rezerwacje"), ("Services", "Korty"), ("TimeSlots", "Terminy") }
+        : new[] { ("Home", "Zarezerwuj kort"), ("Reservations", "Moje rezerwacje") };
+}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Kortly</title>
+    <link rel="icon" href="~/images/kortly.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (adminArea)
+    {
+        <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    }
+</head>
+<body>
+    <partial name="/Views/Shared/_Icons.cshtml" />
+    <header class="masthead">
+        <div class="container header-row">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="brand" aria-label="Kortly - strona główna">
+                <img src="~/images/kortly.svg" width="45" height="39" alt="" />Kortly
+            </a>
+            <nav id="main-menu" aria-label="Menu główne">
+                @foreach (var (target, label) in links)
+                {
+                    if (admin && !adminArea && target == "Reservations") continue;
+                    <a asp-area="@(adminArea ? "Admin" : "")" asp-controller="@target" asp-action="Index"
+                       aria-current="@(controller == target ? "page" : null)">@label</a>
+                }
+                @if (admin && !adminArea)
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Panel admina</a>
+                }
+                @if (adminArea)
+                {
+                    <a asp-area="" asp-controller="Home" asp-action="Index">Terminarz <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+                }
+            </nav>
+            <div class="session">
+                @if (signedIn)
+                {
+                    <div class="identity" title="@User.Identity?.Name">
+                        <svg class="icon"><use href="#i-user"/></svg>
+                        <span>@(admin ? "Administrator" : User.Identity?.Name)</span>
+                    </div>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="log-out" title="Wyloguj się" aria-label="Wyloguj się">
+                            <svg class="icon"><use href="#i-log-out"/></svg>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Account" asp-action="Login" class="login-link">Zaloguj się</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn join">Załóż konto <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+                }
+                <button class="toggle-nav" type="button" aria-expanded="false" aria-label="Menu" aria-controls="main-menu">
+                    <svg class="icon"><use href="#i-menu"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        @foreach (var key in new[] { "Success", "Error" })
+        {
+            if (TempData[key] is string message)
+            {
+                <div role="alert" class="notice @(key == "Error" ? "notice-error" : "")">
+                    <svg class="icon"><use href="@(key == "Error" ? "#i-circle-alert" : "#i-circle-check")"/></svg>
+                    @message
+                    <button class="dismiss" type="button" aria-label="Zamknij komunikat"><svg class="icon"><use href="#i-x"/></svg></button>
+                </div>
+            }
+        }
+        @RenderBody()
+    </main>
+    <footer><div class="container foot-line">
+        <span>© @ClubClock.Now.Year Kortly</span>
+        <span>Klub tenisowy w Chorzowie</span>
+    </div></footer>
+    <dialog id="confirmation" aria-labelledby="confirm-title">
+        <form method="dialog">
+            <h2 id="confirm-title">Potwierdź zmianę</h2>
+            <p></p>
+            <div class="actions">
+                <button value="no" class="btn secondary" autofocus>Wróć</button>
+                <button value="yes" class="btn danger">Potwierdź</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

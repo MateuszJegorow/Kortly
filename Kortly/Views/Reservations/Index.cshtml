@@ -1,0 +1,66 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Moje rezerwacje";
+    var now = ClubClock.Now;
+    bool IsUpcoming(Reservation item) => item.TimeSlot.Start > now && item.Status is ReservationStatus.Approved or ReservationStatus.Pending;
+}
+<div class="my-bookings">
+    <div class="list-head">
+        <h1>Moje rezerwacje</h1>
+        <a asp-controller="Home" asp-action="Index" class="btn"><svg class="icon"><use href="#i-plus"/></svg> Nowa rezerwacja</a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <svg class="icon"><use href="#i-calendar-days"/></svg>
+            <h2>Nie masz jeszcze rezerwacji</h2>
+            <p>Wybierz wolną godzinę w terminarzu, aby zaplanować pierwszą grę.</p>
+            <a class="btn secondary" asp-controller="Home" asp-action="Index">Zobacz wolne terminy</a>
+        </div>
+    }
+    @foreach (var upcoming in new[] { true, false })
+    {
+        var items = Model.Where(r => IsUpcoming(r) == upcoming).ToList();
+        if (items.Count == 0) continue;
+        <h2>@(upcoming ? "Nadchodzące" : "Historia") <span>@items.Count</span></h2>
+        @foreach (var item in items)
+        {
+            var slot = item.TimeSlot;
+            var status = item.Status switch
+            {
+                ReservationStatus.Approved => "Zatwierdzona",
+                ReservationStatus.Pending => upcoming ? "Oczekująca" : "Niepotwierdzona",
+                ReservationStatus.Rejected => "Odrzucona",
+                _ => "Anulowana"
+            };
+            <article class="booking-item">
+                <img src="~/images/@(slot.Service.Image).webp" alt="" />
+                <div class="game-info">
+                    <div class="game-name">
+                        <h3>@slot.Service.Name</h3>
+                        <span class="game-status @item.Status">@status</span>
+                    </div>
+                    <div class="game-time">
+                        <span><svg class="icon"><use href="#i-calendar"/></svg>@slot.Start.ToString("d MMMM yyyy")</span>
+                        <span><svg class="icon"><use href="#i-clock"/></svg>@slot.Start.ToString("HH:mm") - @slot.Start.AddHours(1).ToString("HH:mm")</span>
+                    </div>
+                    <details>
+                        <summary>Szczegóły <svg class="icon"><use href="#i-chevron-down"/></svg></summary>
+                        <div>@item.FullName, tel. @item.Phone</div>
+                        @if (!string.IsNullOrEmpty(item.Notes)) { <div>@item.Notes</div> }
+                    </details>
+                </div>
+                @if (upcoming)
+                {
+                    <div class="actions">
+                        <a class="btn secondary" asp-action="Edit" asp-route-id="@item.Id"><svg class="icon"><use href="#i-pencil"/></svg>Edytuj</a>
+                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post"
+                              data-confirm="Anulować rezerwację na @slot.Start.ToString("d MMMM") o @slot.Start.ToString("HH:mm")? Termin będzie dostępny dla innych graczy.">
+                            <button class="cancel" type="submit">Anuluj</button>
+                        </form>
+                    </div>
+                }
+            </article>
+        }
+    }
+</div>
